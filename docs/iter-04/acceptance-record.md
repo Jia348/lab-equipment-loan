@@ -1,6 +1,6 @@
 # 验收记录 · 第 4 轮
 
-> 当前状态：**本组自测证据已整理；按本组安排采用组内互验，由张政验收并签字（2026-12-29）。**
+> 当前状态：**第 3、4 轮职责与第 1、2 轮交换；第 4 轮闸门由张政通过弹窗本人签字，验收员为贾欣然（2026-12-29）。**
 
 ---
 
@@ -8,12 +8,12 @@
 
 | 验收标准 | 判定条件（抄闸门 A1 一句话） | 负责人 | 证据（测试文件 / 命令输出 / 提交） | 判定 | 验收员 |
 |---|---|---|---|---|---|
-| AC-4.1 | 学生只能取消本人 pending 申请；已批准等状态返回冲突 | 张政 | `tests/app.test.ts:182`；变异 `mutation-M1.txt` | 通过 | 张政 |
-| AC-4.2 | 学生只能查看本人列表与详情，访问他人详情返回 403 | 贾欣然 | `tests/app.test.ts:193`；变异 `mutation-M2.txt` | 通过 | 张政 |
-| AC-4.3 | 管理员可按 pending/approved 等状态筛选，结果 id 与状态正确 | 张政 | `tests/app.test.ts:201`；弱断言记录 `mutation-M3-weak.txt`；补强后变异 `mutation-M3.txt` | 通过 | 张政 |
-| AC-4.4 | 到期当天不算超期；已归还记录不显示当前超期 | 贾欣然 | `tests/app.test.ts:212`；变异 `mutation-M4.txt` | 通过 | 张政 |
+| AC-4.1 | 学生只能取消本人 pending 申请；已批准等状态返回冲突 | 贾欣然 | `tests/app.test.ts:182`；变异 `mutation-M1.txt` | 通过 | 贾欣然 |
+| AC-4.2 | 学生只能查看本人列表与详情，访问他人详情返回 403 | 张政 | `tests/app.test.ts:193`；变异 `mutation-M2.txt` | 通过 | 贾欣然 |
+| AC-4.3 | 管理员可按 pending/approved 等状态筛选，结果 id 与状态正确 | 贾欣然 | `tests/app.test.ts:201`；弱断言记录 `mutation-M3-weak.txt`；补强后变异 `mutation-M3.txt` | 通过 | 贾欣然 |
+| AC-4.4 | 到期当天不算超期；已归还记录不显示当前超期 | 张政 | `tests/app.test.ts:212`；变异 `mutation-M4.txt` | 通过 | 贾欣然 |
 
-> 验收判定以本组组内互验验收员张政的结论和签字为准；组内互验记录见 `docs/iter-04/peer-review.md`。
+> 验收判定以本组组内互验验收员贾欣然的结论和签字为准；闸门签字人为张政；互验记录见 `docs/iter-04/peer-review.md`。
 
 ---
 
@@ -31,4 +31,5 @@
 - [x] 每条证据指向真实测试、变异日志或命令结果
 - [x] `node tools/ac-coverage.mjs --iter 4` 通过（4 条首次红灯豁免均写明原因）
 - [x] 负责人列两人都有（贾欣然、张政）
-- [x] 组内互验完成并由验收员张政签字（见 `docs/iter-04/peer-review.md`）
+- [x] 闸门由张政本人通过弹窗签字（见 `docs/iter-04/gate.md`）
+- [x] 组内互验完成并由验收员贾欣然签字（见 `docs/iter-04/peer-review.md`）
