@@ -49,7 +49,7 @@
 ## 验收记录
 
 - **验收记录**：`docs/iter-01/acceptance-record.md`
-- **互验记录**：`docs/iter-01/peer-review.md`（第 09 组验收）
+- **互验记录**：`docs/iter-01/peer-review.md`（组内互验：张政）
 - **复盘总结**：`docs/iter-01/retro.md`
 
 ## 个人贡献
