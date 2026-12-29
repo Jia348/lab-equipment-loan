@@ -1,6 +1,6 @@
 # 验收记录 · 第 3 轮
 
-> 当前状态：**本组自测证据已整理；按本组安排采用组内互验，由张政验收并签字（2026-12-29）。**
+> 当前状态：**第 3 轮已重新生成；闸门由张政通过弹窗本人签字，验收员为贾欣然（2026-12-29）。**
 
 ---
 
@@ -8,13 +8,13 @@
 
 | 验收标准 | 判定条件（抄闸门 A1 一句话） | 负责人 | 证据（测试文件 / 命令输出 / 提交） | 判定 | 验收员 |
 |---|---|---|---|---|---|
-| AC-3.1 | 只有 approved 申请可登记借出，并记录借出时间 | 张政 | `tests/app.test.ts:131`；`evidence.md` 第 1、3 节 | 通过 | 张政 |
-| AC-3.2 | 归还后状态为 returned、记录归还时间并恢复库存 | 张政 | `tests/app.test.ts:140`；变异 `mutation-M1.txt` | 通过 | 张政 |
-| AC-3.3 | 非 lent 状态重复归还被拒绝，库存只恢复一次 | 张政 | `tests/app.test.ts:150`；变异 `mutation-M2.txt` | 通过 | 张政 |
-| AC-3.4 | 最后一件库存被占用后，第二个批准返回冲突且库存不为负 | 贾欣然 | `tests/app.test.ts:161`；变异 `mutation-M3.txt` | 通过 | 张政 |
-| AC-3.5 | 同一学生对同一设备存在 pending/approved/lent 记录时不能重复申请 | 贾欣然 | `tests/app.test.ts:174`；变异 `mutation-M4.txt` | 通过 | 张政 |
+| AC-3.1 | 只有 approved 申请可登记借出，并记录借出时间 | 张政 | `tests/app.test.ts:131`；`evidence.md` 第 1、3 节 | 通过 | 贾欣然 |
+| AC-3.2 | 归还后状态为 returned、记录归还时间并恢复库存 | 张政 | `tests/app.test.ts:140`；变异 `mutation-M1.txt` | 通过 | 贾欣然 |
+| AC-3.3 | 非 lent 状态重复归还被拒绝，库存只恢复一次 | 张政 | `tests/app.test.ts:150`；变异 `mutation-M2.txt` | 通过 | 贾欣然 |
+| AC-3.4 | 最后一件库存被占用后，第二个批准返回冲突且库存不为负 | 贾欣然 | `tests/app.test.ts:161`；变异 `mutation-M3.txt` | 通过 | 贾欣然 |
+| AC-3.5 | 同一学生对同一设备存在 pending/approved/lent 记录时不能重复申请 | 贾欣然 | `tests/app.test.ts:174`；变异 `mutation-M4.txt` | 通过 | 贾欣然 |
 
-> 验收判定以本组组内互验验收员张政的结论和签字为准；组内互验记录见 `docs/iter-03/peer-review.md`。
+> 验收判定以本组组内互验验收员贾欣然的结论和签字为准；闸门签字人为张政；互验记录见 `docs/iter-03/peer-review.md`。
 
 ---
 
@@ -32,4 +32,5 @@
 - [x] 每条证据指向真实测试、变异日志或命令结果
 - [x] `node tools/ac-coverage.mjs --iter 3` 通过（5 条首次红灯豁免均写明原因）
 - [x] 负责人列两人都有（贾欣然、张政）
-- [x] 组内互验完成并由验收员张政签字（见 `docs/iter-03/peer-review.md`）
+- [x] 闸门由张政本人通过弹窗签字（见 `docs/iter-03/gate.md`）
+- [x] 组内互验完成并由验收员贾欣然签字（见 `docs/iter-03/peer-review.md`）
