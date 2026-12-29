@@ -1,0 +1,14 @@
+node_modules/
+*.log
+.env
+data/*.db
+data/*.db-shm
+data/*.db-wal
+coverage/
+.npm-cache/
+.corepack/
+.pnpm-store/
+
+# 课程提交包与重复副本不进入源码仓库
+*.zip
+实验室设备借用系统-提交版/

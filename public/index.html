@@ -1,0 +1,979 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>实验室设备借用系统</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d5fb8'/%3E%3Cpath d='M18 20h28v8H18zM22 32h20v14H22z' fill='white' opacity='.92'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --primary: #1d5fb8;
+      --primary-dark: #173b6c;
+      --primary-soft: #eaf2ff;
+      --success: #176b3a;
+      --success-soft: #dff5e8;
+      --warning: #9a5b00;
+      --warning-soft: #fff1d6;
+      --danger: #b42318;
+      --danger-soft: #fde4e2;
+      --text: #172033;
+      --muted: #66758a;
+      --border: #e3e9f2;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --shadow: 0 10px 28px rgba(23, 59, 108, .08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(37, 99, 181, .12), transparent 30rem),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { transition: transform .12s ease, box-shadow .12s ease, background .12s ease; }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(29, 95, 184, .22);
+      outline-offset: 2px;
+    }
+
+    .topbar {
+      background: linear-gradient(120deg, #14345f, #1d5fb8);
+      color: #fff;
+      padding: 20px clamp(18px, 4vw, 40px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      box-shadow: 0 8px 24px rgba(20, 52, 95, .22);
+    }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 13px;
+      display: grid; place-items: center;
+      background: rgba(255,255,255,.16);
+      border: 1px solid rgba(255,255,255,.22);
+      font-weight: 800;
+    }
+    .topbar h1 { margin: 0; font-size: clamp(18px, 2.2vw, 23px); letter-spacing: .2px; }
+    .topbar p { margin: 5px 0 0; color: #c9d8ef; font-size: 13px; }
+    .identity { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+    .identity label { color: #c9d8ef; font-size: 12px; margin: 0 0 5px; display: block; }
+    .identity select {
+      min-width: 210px; border: 1px solid rgba(255,255,255,.25);
+      background: rgba(255,255,255,.96); color: var(--text);
+      border-radius: 10px; padding: 10px 12px;
+    }
+    .role-chip {
+      display: inline-flex; align-items: center;
+      padding: 9px 12px; border-radius: 999px;
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.2);
+      font-size: 13px; white-space: nowrap;
+    }
+
+    main { max-width: 1280px; margin: 24px auto 42px; padding: 0 20px; }
+
+    .hero {
+      background: rgba(255,255,255,.86);
+      border: 1px solid rgba(227,233,242,.9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px 22px;
+      display: grid;
+      grid-template-columns: minmax(260px, 1.2fr) minmax(420px, 2fr);
+      gap: 22px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .hero h2 { margin: 0 0 8px; font-size: 20px; }
+    .hero p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .stat {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: linear-gradient(180deg, #fff, #f9fbff);
+      min-width: 0;
+    }
+    .stat .label { color: var(--muted); font-size: 12px; margin-bottom: 7px; }
+    .stat .value { font-size: 24px; font-weight: 800; line-height: 1; }
+    .stat .unit { font-size: 12px; color: var(--muted); margin-left: 3px; font-weight: 500; }
+    .stat.warn .value { color: var(--warning); }
+    .stat.danger .value { color: var(--danger); }
+    .stat.primary .value { color: var(--primary); }
+
+    .layout { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 20px; align-items: start; }
+    .column { display: grid; gap: 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .card-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .card h2 { margin: 0; font-size: 17px; }
+    .card-title .sub { color: var(--muted); font-size: 12px; }
+
+    label.field { display: block; font-size: 13px; color: #46566c; margin: 13px 0 7px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%; border: 1px solid #d5deea; border-radius: 10px;
+      padding: 10px 11px; font-size: 14px; color: var(--text); background: #fff;
+    }
+    textarea { resize: vertical; min-height: 92px; line-height: 1.6; }
+    .hint { color: var(--muted); font-size: 12px; line-height: 1.6; margin-top: 7px; }
+    .hint.error, .form-alert.error { color: var(--danger); }
+    .hint.success, .form-alert.success { color: var(--success); }
+    .form-alert {
+      margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+      font-size: 13px; line-height: 1.5; min-height: 0;
+      background: #f6f8fb; color: var(--muted);
+    }
+    .form-alert:empty { display: none; }
+    .form-alert.error { background: var(--danger-soft); }
+    .form-alert.success { background: var(--success-soft); }
+
+    .qty-control { display: grid; grid-template-columns: 42px 1fr 42px; gap: 8px; }
+    .qty-control button {
+      margin: 0; padding: 0; font-size: 20px; font-weight: 700;
+      background: var(--primary-soft); color: var(--primary);
+      border: 1px solid #d4e3fb;
+    }
+    .qty-control input { text-align: center; }
+
+    .btn {
+      border: 0; border-radius: 10px; padding: 9px 13px;
+      background: var(--primary); color: #fff; cursor: pointer;
+      font-size: 13px; margin: 3px 5px 3px 0; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn:hover:not(:disabled) { box-shadow: 0 6px 14px rgba(29,95,184,.22); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+    .btn.secondary { background: #6b7a90; }
+    .btn.success { background: var(--success); }
+    .btn.danger { background: var(--danger); }
+    .btn.ghost { background: #eef3f9; color: #34445a; }
+    .btn.small { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
+    .btn.block { width: 100%; justify-content: center; margin: 16px 0 0; padding: 11px 14px; font-weight: 700; }
+
+    .device {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .device:last-child { border-bottom: 0; padding-bottom: 2px; }
+    .device:first-child { padding-top: 2px; }
+    .device-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+    .device-name { font-weight: 700; font-size: 14px; }
+    .device-code { color: var(--muted); font-size: 12px; margin-top: 4px; line-height: 1.5; }
+    .stock-num { text-align: right; font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .stock-num b { color: var(--primary); font-size: 17px; }
+    .stock-bar { height: 7px; background: #edf2f8; border-radius: 999px; overflow: hidden; margin-top: 10px; }
+    .stock-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #2d74d8, #56a0ff); }
+    .stock-bar.low span { background: linear-gradient(90deg, #c77700, #f0a92e); }
+
+    .rule-list { margin: 0; padding-left: 18px; color: var(--muted); font-size: 12px; line-height: 1.8; }
+
+    .records-toolbar { display: grid; grid-template-columns: minmax(180px, 260px) auto; gap: 12px; margin-bottom: 14px; }
+    .search-box { position: relative; }
+    .search-box input { padding-left: 34px; }
+    .search-box::before {
+      content: "⌕"; position: absolute; left: 12px; top: 50%; transform: translateY(-52%);
+      color: #8a96a8; font-size: 18px;
+    }
+    .toolbar-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    .tabs { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 8px; }
+    .tab {
+      border: 1px solid var(--border); background: #f8fafc; color: #526174;
+      border-radius: 999px; padding: 7px 11px; font-size: 12px; cursor: pointer;
+      white-space: nowrap; margin: 0;
+    }
+    .tab .count { opacity: .72; margin-left: 3px; }
+    .tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 13px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 820px; }
+    th, td { padding: 12px 11px; border-bottom: 1px solid #edf1f6; text-align: left; vertical-align: top; }
+    th { background: #f8fafc; color: #66758a; font-size: 12px; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #fbfdff; }
+    td strong { display: block; margin-bottom: 3px; }
+    .sub-text { color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .danger-text { color: var(--danger); font-size: 12px; margin-top: 4px; }
+    .reason-box {
+      margin-top: 6px; padding: 6px 8px; border-radius: 8px;
+      background: var(--danger-soft); color: #8f271f; font-size: 12px; line-height: 1.5;
+    }
+
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 4px 9px; border-radius: 999px;
+      font-size: 12px; background: #e8eef8; color: #24508d; white-space: nowrap;
+    }
+    .badge.warn { background: var(--warning-soft); color: var(--warning); }
+    .badge.ok { background: var(--success-soft); color: var(--success); }
+    .badge.bad { background: var(--danger-soft); color: var(--danger); }
+    .badge.muted { background: #edf0f4; color: #66758a; }
+    .actions { display: flex; flex-wrap: wrap; gap: 2px; }
+    .empty {
+      text-align: center; color: #8a96a8; padding: 38px 16px; font-size: 13px;
+    }
+    .empty .icon { font-size: 30px; display: block; margin-bottom: 8px; }
+
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, .46);
+      display: grid; place-items: center; padding: 20px; z-index: 20;
+    }
+    .modal {
+      width: min(480px, 100%); background: #fff; border-radius: 18px;
+      padding: 22px; box-shadow: 0 24px 70px rgba(0,0,0,.24);
+    }
+    .modal h3 { margin: 0 0 8px; font-size: 18px; }
+    .modal p { margin: 0 0 14px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .char-count { text-align: right; color: var(--muted); font-size: 12px; margin-top: 6px; }
+    .char-count.invalid { color: var(--danger); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 18px; }
+
+    .toast {
+      position: fixed; right: 22px; bottom: 22px; z-index: 30;
+      max-width: min(420px, calc(100vw - 44px));
+      padding: 12px 15px; border-radius: 12px; color: #fff;
+      background: #263449; box-shadow: 0 14px 34px rgba(15,23,42,.24);
+      font-size: 13px; line-height: 1.5;
+      opacity: 0; transform: translateY(10px); pointer-events: none;
+      transition: opacity .18s ease, transform .18s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.success { background: var(--success); }
+    .toast.error { background: var(--danger); }
+
+    @media (max-width: 1080px) {
+      .hero { grid-template-columns: 1fr; }
+      .layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      main { padding: 0 12px; margin-top: 16px; }
+      .topbar { padding: 17px 16px; }
+      .identity { width: 100%; align-items: stretch; }
+      .identity > div { flex: 1; }
+      .identity select { width: 100%; min-width: 0; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .records-toolbar { grid-template-columns: 1fr; }
+      .toolbar-actions { justify-content: stretch; }
+      .toolbar-actions .btn { flex: 1; }
+      .card { padding: 16px; }
+
+      table { min-width: 0; }
+      .table-wrap { border: 0; overflow: visible; }
+      table thead { display: none; }
+      table, tbody, tr, td { display: block; width: 100%; }
+      tbody tr {
+        border: 1px solid var(--border); border-radius: 13px;
+        margin-bottom: 12px; padding: 8px 12px; background: #fff;
+      }
+      tbody tr:hover { background: #fff; }
+      td { border-bottom: 1px solid #f0f3f8; padding: 10px 0; }
+      td:last-child { border-bottom: 0; }
+      td::before {
+        content: attr(data-label); display: block;
+        color: var(--muted); font-size: 12px; margin-bottom: 5px;
+      }
+      .actions .btn { flex: 1; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">实</div>
+      <div>
+        <h1>实验室设备借用与归还管理系统</h1>
+        <p>设备查询、借用申请、审批借出与归还登记一体化演示</p>
+      </div>
+    </div>
+    <div class="identity">
+      <div>
+        <label for="userSelect">当前演示身份</label>
+        <select id="userSelect" aria-label="切换当前用户"></select>
+      </div>
+      <span class="role-chip" id="roleChip">学生</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <h2 id="heroTitle">设备借用工作台</h2>
+        <p id="heroHint">可查询设备位置与库存、提交借用申请，并在“我的借用记录”中取消待审批申请。</p>
+      </div>
+      <div class="stats" aria-label="借用数据概览">
+        <div class="stat primary">
+          <div class="label">设备种类</div>
+          <div class="value" id="statKinds">0<span class="unit">类</span></div>
+        </div>
+        <div class="stat">
+          <div class="label">当前可借</div>
+          <div class="value" id="statAvailable">0<span class="unit">台</span></div>
+        </div>
+        <div class="stat warn">
+          <div class="label">未结束申请</div>
+          <div class="value" id="statActive">0<span class="unit">条</span></div>
+        </div>
+        <div class="stat danger">
+          <div class="label">已超期</div>
+          <div class="value" id="statOverdue">0<span class="unit">条</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <aside class="column">
+        <section class="card">
+          <div class="card-title">
+            <h2>设备库存</h2>
+            <span class="sub" id="deviceCount">0 类设备</span>
+          </div>
+          <div id="devices"></div>
+        </section>
+
+        <section class="card" id="applyCard">
+          <div class="card-title">
+            <h2>提交借用申请</h2>
+            <span class="sub">学生操作</span>
+          </div>
+
+          <label class="field" for="deviceSelect">选择设备</label>
+          <select id="deviceSelect"></select>
+
+          <label class="field" for="quantity">借用数量（1～3 台）</label>
+          <div class="qty-control">
+            <button type="button" id="qtyMinus" aria-label="减少数量">−</button>
+            <input id="quantity" type="number" min="1" max="3" step="1" value="1" inputmode="numeric" />
+            <button type="button" id="qtyPlus" aria-label="增加数量">＋</button>
+          </div>
+
+          <label class="field" for="dueDate">预计归还日期</label>
+          <input id="dueDate" type="date" />
+          <div class="hint" id="dateHint">正在读取工作日规则……</div>
+          <div class="form-alert" id="message" role="alert"></div>
+
+          <button class="btn success block" id="createBtn">提交借用申请</button>
+
+          <div class="hint" style="margin-top:14px">
+            规则：最早明天归还，最长借期 14 天；申请日和归还日均须为工作日，并避开内置法定节假日。
+          </div>
+        </section>
+
+        <section class="card" id="adminTipCard" hidden>
+          <div class="card-title"><h2>管理员操作说明</h2></div>
+          <ul class="rule-list">
+            <li>待审批记录可通过或驳回，驳回原因需为 5～200 字。</li>
+            <li>审批通过时占用库存，驳回不扣库存。</li>
+            <li>已通过记录可登记借出，已借出记录可登记归还并恢复库存。</li>
+          </ul>
+        </section>
+      </aside>
+
+      <section class="card">
+        <div class="card-title">
+          <h2>借用记录</h2>
+          <span class="sub" id="recordCount">0 条</span>
+        </div>
+
+        <div class="tabs" id="statusTabs" role="tablist" aria-label="按状态筛选"></div>
+
+        <div class="records-toolbar">
+          <div class="search-box">
+            <input id="keywordInput" type="search" placeholder="搜索设备、编号、申请人或驳回原因" aria-label="搜索借用记录" />
+          </div>
+          <div class="toolbar-actions">
+            <button class="btn ghost" id="refreshBtn">刷新记录</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>设备信息</th>
+                <th>申请人</th>
+                <th>数量</th>
+                <th>预计归还</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="loans"></tbody>
+          </table>
+          <div id="empty" class="empty" hidden>
+            <span class="icon">📋</span>
+            <span id="emptyText">暂无借用记录</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal-mask" id="rejectModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rejectTitle">
+      <h3 id="rejectTitle">驳回借用申请</h3>
+      <p>请填写对学生可见的驳回原因，去除首尾空格后不少于 5 个字、不超过 200 个字。</p>
+      <textarea id="rejectReason" maxlength="220" placeholder="例如：该设备近期安排教学实训，暂不外借。"></textarea>
+      <div class="char-count" id="rejectCount">0 / 200 字</div>
+      <div class="form-alert" id="rejectError"></div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="rejectCancel">取消</button>
+        <button class="btn danger" id="rejectConfirm">确认驳回</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const state = {
+      users: [],
+      // /api/users 也经过演示身份校验；首屏先用课程内置学生身份引导，随后加载完整用户列表。
+      user: { id: 'student-1', name: '学生甲', role: 'student' },
+      devices: [],
+      loans: [],
+      calendar: null,
+      filter: '',
+      keyword: '',
+      rejectId: null,
+      busy: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    const STATUS_META = {
+      pending: { text: '待审批', cls: 'warn' },
+      approved: { text: '待借出', cls: '' },
+      lent: { text: '使用中', cls: '' },
+      returned: { text: '已归还', cls: 'ok' },
+      rejected: { text: '已驳回', cls: 'bad' },
+      cancelled: { text: '已取消', cls: 'muted' },
+      overdue: { text: '已超期', cls: 'bad' }
+    };
+
+    const TABS = [
+      { value: '', label: '全部' },
+      { value: 'pending', label: '待审批' },
+      { value: 'approved', label: '待借出' },
+      { value: 'lent', label: '使用中' },
+      { value: 'overdue', label: '已超期' },
+      { value: 'returned', label: '已归还' },
+      { value: 'rejected', label: '已驳回' },
+      { value: 'cancelled', label: '已取消' }
+    ];
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function showToast(message, type = '') {
+      const toast = $('toast');
+      toast.textContent = message;
+      toast.className = `toast show ${type}`;
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => {
+        toast.className = 'toast';
+      }, 2800);
+    }
+
+    function setFormAlert(message, type = '') {
+      const el = $('message');
+      el.textContent = message || '';
+      el.className = `form-alert ${type}`;
+    }
+
+    async function api(path, options = {}) {
+      const headers = {
+        'X-User-Id': state.user?.id || '',
+        ...(options.headers || {})
+      };
+      // 取消/审批/借出/归还没有请求体；不能携带 application/json，否则 Fastify 会拒绝空 JSON body。
+      if (options.body !== undefined) {
+        headers['Content-Type'] = 'application/json';
+      }
+      const res = await fetch('/api' + path, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.error?.message || `请求失败（${res.status}）`);
+      }
+      return data;
+    }
+
+    const dateKit = {
+      parse(value) {
+        const [y, m, d] = value.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      },
+      format(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      },
+      add(value, days) {
+        const date = this.parse(value);
+        date.setDate(date.getDate() + days);
+        return this.format(date);
+      },
+      weekday(value) {
+        return ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][this.parse(value).getDay()];
+      },
+      isWorkday(value) {
+        const day = this.parse(value).getDay();
+        const holidays = state.calendar?.holidays || [];
+        return day !== 0 && day !== 6 && !holidays.includes(value);
+      }
+    };
+
+    function todayString() {
+      return dateKit.format(new Date());
+    }
+
+    function statusMeta(loan) {
+      return STATUS_META[loan.display_status] || { text: loan.status, cls: 'muted' };
+    }
+
+    function renderIdentity() {
+      const isAdmin = state.user.role === 'admin';
+      $('roleChip').textContent = isAdmin ? '管理员' : '学生';
+      $('applyCard').hidden = isAdmin;
+      $('adminTipCard').hidden = !isAdmin;
+      $('heroTitle').textContent = isAdmin ? '设备审批与借还工作台' : '设备借用工作台';
+      $('heroHint').textContent = isAdmin
+        ? '可审批借用申请、登记设备借出与归还；归还后库存会自动恢复。'
+        : '可查询设备位置与库存、提交借用申请，并取消本人待审批申请。';
+    }
+
+    function renderStats() {
+      const available = state.devices.reduce((sum, d) => sum + Number(d.available_quantity || 0), 0);
+      const active = state.loans.filter((x) => ['pending', 'approved', 'lent'].includes(x.status)).length;
+      const overdue = state.loans.filter((x) => x.overdue).length;
+      $('statKinds').innerHTML = `${state.devices.length}<span class="unit">类</span>`;
+      $('statAvailable').innerHTML = `${available}<span class="unit">台</span>`;
+      $('statActive').innerHTML = `${active}<span class="unit">条</span>`;
+      $('statOverdue').innerHTML = `${overdue}<span class="unit">条</span>`;
+    }
+
+    function renderDevices() {
+      $('deviceCount').textContent = `${state.devices.length} 类设备`;
+      $('devices').innerHTML = state.devices.map((d) => {
+        const total = Number(d.total_quantity || 0);
+        const available = Number(d.available_quantity || 0);
+        const percent = total ? Math.max(0, Math.round((available / total) * 100)) : 0;
+        const low = total > 0 && available / total <= 0.25;
+        return `
+          <div class="device">
+            <div class="device-head">
+              <div>
+                <div class="device-name">${escapeHtml(d.name)}</div>
+                <div class="device-code">
+                  ${escapeHtml(d.code)} · ${escapeHtml(d.category)}<br>
+                  存放位置：${escapeHtml(d.location || '未登记')}
+                </div>
+              </div>
+              <div class="stock-num"><b>${available}</b> / ${total} 台</div>
+            </div>
+            <div class="stock-bar ${low ? 'low' : ''}" aria-label="库存剩余比例">
+              <span style="width:${percent}%"></span>
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="empty"><span class="icon">📦</span>暂无设备数据</div>';
+
+      $('deviceSelect').innerHTML = state.devices.map((d) => `
+        <option value="${escapeHtml(d.id)}" ${d.available_quantity <= 0 ? 'disabled' : ''}>
+          ${escapeHtml(d.name)}（可借 ${d.available_quantity} 台）
+        </option>
+      `).join('');
+    }
+
+    function renderTabs() {
+      const counts = {
+        '': state.loans.length,
+        overdue: state.loans.filter((x) => x.overdue).length
+      };
+      for (const loan of state.loans) {
+        counts[loan.status] = (counts[loan.status] || 0) + 1;
+      }
+      $('statusTabs').innerHTML = TABS.map((tab) => `
+        <button type="button" class="tab ${state.filter === tab.value ? 'active' : ''}"
+          data-status="${escapeHtml(tab.value)}" role="tab"
+          aria-selected="${state.filter === tab.value}">
+          ${escapeHtml(tab.label)}<span class="count">${counts[tab.value] || 0}</span>
+        </button>
+      `).join('');
+    }
+
+    function actionButtons(loan) {
+      const isAdmin = state.user.role === 'admin';
+      const owner = loan.user_id === state.user.id;
+      const buttons = [];
+
+      if (loan.status === 'pending' && owner) {
+        buttons.push('<button class="btn secondary small" data-action="cancel">取消申请</button>');
+      }
+      if (loan.status === 'pending' && isAdmin) {
+        buttons.push('<button class="btn success small" data-action="approve">通过</button>');
+        buttons.push('<button class="btn danger small" data-action="reject">驳回</button>');
+      }
+      if (loan.status === 'approved' && isAdmin) {
+        buttons.push('<button class="btn small" data-action="lend">登记借出</button>');
+      }
+      if (loan.status === 'lent' && isAdmin) {
+        buttons.push('<button class="btn success small" data-action="return">登记归还</button>');
+      }
+      return buttons.join('') || '<span class="sub-text">暂无可用操作</span>';
+    }
+
+    function filteredLoans() {
+      const keyword = state.keyword.trim().toLowerCase();
+      return state.loans.filter((loan) => {
+        if (state.filter === 'overdue') {
+          if (!loan.overdue) return false;
+        } else if (state.filter && loan.status !== state.filter) {
+          return false;
+        }
+
+        if (!keyword) return true;
+        const meta = statusMeta(loan);
+        const haystack = [
+          loan.id, loan.device_name, loan.device_code, loan.device_location,
+          loan.user_name, loan.due_date, loan.reject_reason, meta.text
+        ].join(' ').toLowerCase();
+        return haystack.includes(keyword);
+      });
+    }
+
+    function renderLoans() {
+      renderTabs();
+      const loans = filteredLoans();
+      $('recordCount').textContent = `${loans.length} 条记录`;
+      $('loans').innerHTML = loans.map((loan) => {
+        const meta = statusMeta(loan);
+        return `
+          <tr data-id="${loan.id}">
+            <td data-label="ID">#${loan.id}</td>
+            <td data-label="设备信息">
+              <strong>${escapeHtml(loan.device_name)}</strong>
+              <div class="sub-text">
+                ${escapeHtml(loan.device_code)}${loan.device_location ? ` · ${escapeHtml(loan.device_location)}` : ''}
+              </div>
+            </td>
+            <td data-label="申请人">${escapeHtml(loan.user_name)}</td>
+            <td data-label="数量">${loan.quantity} 台</td>
+            <td data-label="预计归还">
+              <strong>${escapeHtml(loan.due_date)}</strong>
+              <div class="sub-text">${dateKit.weekday(loan.due_date)}</div>
+              ${loan.overdue ? '<div class="danger-text">已超过应还日期</div>' : ''}
+              ${loan.reject_reason ? `<div class="reason-box">驳回原因：${escapeHtml(loan.reject_reason)}</div>` : ''}
+            </td>
+            <td data-label="状态"><span class="badge ${meta.cls}">${escapeHtml(meta.text)}</span></td>
+            <td data-label="操作"><div class="actions">${actionButtons(loan)}</div></td>
+          </tr>
+        `;
+      }).join('');
+
+      const empty = $('empty');
+      empty.hidden = loans.length !== 0;
+      $('emptyText').textContent = state.loans.length === 0
+        ? '暂无借用记录'
+        : '没有符合当前筛选或搜索条件的记录';
+    }
+
+    function renderAll() {
+      renderIdentity();
+      renderStats();
+      renderDevices();
+      renderLoans();
+    }
+
+    async function refresh() {
+      $('refreshBtn').disabled = true;
+      try {
+        const [devices, loans] = await Promise.all([
+          api('/devices'),
+          api('/loans')
+        ]);
+        state.devices = devices;
+        state.loans = loans;
+        renderAll();
+      } catch (error) {
+        showToast(error.message, 'error');
+      } finally {
+        $('refreshBtn').disabled = false;
+      }
+    }
+
+    function updateDateHint() {
+      const input = $('dueDate');
+      const value = input.value;
+      if (!value) {
+        $('dateHint').textContent = '请选择工作日作为预计归还日期。';
+        return;
+      }
+      if (!dateKit.isWorkday(value)) {
+        $('dateHint').innerHTML = `<span class="error">${escapeHtml(value)}（${dateKit.weekday(value)}）是周末或节假日，请改选工作日。</span>`;
+        return;
+      }
+      $('dateHint').innerHTML = `${escapeHtml(value)}（${dateKit.weekday(value)}）为可选工作日。`;
+    }
+
+    async function initDates() {
+      try {
+        state.calendar = await api('/calendar');
+      } catch {
+        state.calendar = null;
+      }
+
+      const cal = state.calendar || {};
+      const minAhead = cal.minDaysAhead ?? 1;
+      const maxAhead = cal.maxDaysAhead ?? 14;
+      const defaultWorkdays = cal.defaultWorkdaysAhead ?? 3;
+      const base = todayString();
+
+      let min = dateKit.add(base, minAhead);
+      while (!dateKit.isWorkday(min)) min = dateKit.add(min, 1);
+
+      let max = dateKit.add(base, maxAhead);
+      while (!dateKit.isWorkday(max) && max > base) max = dateKit.add(max, -1);
+
+      let defaultValue = min;
+      let counted = 1;
+      while (counted < defaultWorkdays) {
+        defaultValue = dateKit.add(defaultValue, 1);
+        if (dateKit.isWorkday(defaultValue)) counted += 1;
+      }
+
+      $('dueDate').min = min;
+      $('dueDate').max = max;
+      $('dueDate').value = defaultValue;
+      updateDateHint();
+
+      if (!dateKit.isWorkday(base)) {
+        setFormAlert('今天是周末或法定节假日，按规则不能提交新的借用申请。', 'error');
+      }
+    }
+
+    function validateCreateForm() {
+      const quantity = Number($('quantity').value);
+      if (!Number.isInteger(quantity) || quantity < 1 || quantity > 3) {
+        return '借用数量只能是 1～3 的整数。';
+      }
+
+      const dueDate = $('dueDate').value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate) || Number.isNaN(dateKit.parse(dueDate).getTime())) {
+        return '请选择有效的预计归还日期。';
+      }
+
+      const base = todayString();
+      if (!dateKit.isWorkday(base)) {
+        return '今天是非工作日，不能提交借用申请。';
+      }
+      if (dueDate <= base) {
+        return '预计归还日期最早为明天，不能选择当天或更早日期。';
+      }
+      if (dueDate > dateKit.add(base, 14)) {
+        return '单次借用期限最长 14 天。';
+      }
+      if (!dateKit.isWorkday(dueDate)) {
+        return '预计归还日期必须是工作日，请避开周末和法定节假日。';
+      }
+      return '';
+    }
+
+    async function createLoan() {
+      if (state.busy) return;
+      const error = validateCreateForm();
+      if (error) {
+        setFormAlert(error, 'error');
+        return;
+      }
+
+      state.busy = true;
+      $('createBtn').disabled = true;
+      try {
+        await api('/loans', {
+          method: 'POST',
+          body: JSON.stringify({
+            deviceId: $('deviceSelect').value,
+            quantity: Number($('quantity').value),
+            dueDate: $('dueDate').value
+          })
+        });
+        setFormAlert('申请已提交，可在下方记录中查看审批状态。', 'success');
+        showToast('借用申请已提交', 'success');
+        await refresh();
+      } catch (requestError) {
+        setFormAlert(requestError.message, 'error');
+        showToast(requestError.message, 'error');
+      } finally {
+        state.busy = false;
+        $('createBtn').disabled = false;
+      }
+    }
+
+    async function runAction(action, id, body) {
+      if (state.busy) return;
+      state.busy = true;
+      try {
+        await api(`/loans/${id}/${action}`, {
+          method: 'POST',
+          body: body ? JSON.stringify(body) : undefined
+        });
+        showToast('操作成功', 'success');
+        await refresh();
+      } catch (error) {
+        showToast(error.message, 'error');
+        await refresh();
+      } finally {
+        state.busy = false;
+      }
+    }
+
+    function openRejectModal(id) {
+      state.rejectId = Number(id);
+      $('rejectReason').value = '';
+      $('rejectError').textContent = '';
+      updateRejectCount();
+      $('rejectModal').hidden = false;
+      setTimeout(() => $('rejectReason').focus(), 30);
+    }
+
+    function closeRejectModal() {
+      $('rejectModal').hidden = true;
+      state.rejectId = null;
+    }
+
+    function updateRejectCount() {
+      const length = $('rejectReason').value.trim().length;
+      const counter = $('rejectCount');
+      counter.textContent = `${length} / 200 字（按去除首尾空格后计算）`;
+      counter.className = `char-count ${length > 0 && length < 5 ? 'invalid' : ''}`;
+    }
+
+    async function confirmReject() {
+      if (state.rejectId == null || state.busy) return;
+      const reason = $('rejectReason').value.trim();
+      if (reason.length < 5 || reason.length > 200) {
+        $('rejectError').textContent = '驳回原因去除首尾空格后需为 5～200 字。';
+        return;
+      }
+
+      const id = state.rejectId;
+      state.busy = true;
+      $('rejectConfirm').disabled = true;
+      try {
+        await api(`/loans/${id}/reject`, { method: 'POST', body: JSON.stringify({ reason }) });
+        closeRejectModal();
+        showToast('已驳回该申请', 'success');
+        await refresh();
+      } catch (error) {
+        $('rejectError').textContent = error.message;
+      } finally {
+        state.busy = false;
+        $('rejectConfirm').disabled = false;
+      }
+    }
+
+    async function initUsers() {
+      state.users = await api('/users');
+      $('userSelect').innerHTML = state.users.map((u) => `
+        <option value="${escapeHtml(u.id)}">
+          ${escapeHtml(u.name)}（${u.role === 'admin' ? '管理员' : '学生'}）
+        </option>
+      `).join('');
+      state.user = state.users.find((u) => u.id === 'student-1') || state.users[0];
+      $('userSelect').value = state.user.id;
+      renderIdentity();
+    }
+
+    $('userSelect').addEventListener('change', async (event) => {
+      state.user = state.users.find((u) => u.id === event.target.value);
+      state.filter = '';
+      state.keyword = '';
+      $('keywordInput').value = '';
+      renderIdentity();
+      await refresh();
+    });
+
+    $('refreshBtn').addEventListener('click', refresh);
+    $('statusTabs').addEventListener('click', (event) => {
+      const tab = event.target.closest('button[data-status]');
+      if (!tab) return;
+      state.filter = tab.dataset.status;
+      renderLoans();
+    });
+    $('keywordInput').addEventListener('input', (event) => {
+      state.keyword = event.target.value;
+      renderLoans();
+    });
+
+    $('quantity').addEventListener('input', () => {
+      const value = Number($('quantity').value);
+      if (Number.isInteger(value) && value >= 1 && value <= 3) setFormAlert('');
+    });
+    $('qtyMinus').addEventListener('click', () => {
+      const current = Number($('quantity').value) || 1;
+      $('quantity').value = Math.max(1, current - 1);
+    });
+    $('qtyPlus').addEventListener('click', () => {
+      const current = Number($('quantity').value) || 0;
+      $('quantity').value = Math.min(3, current + 1);
+    });
+    $('dueDate').addEventListener('change', updateDateHint);
+    $('createBtn').addEventListener('click', createLoan);
+
+    $('loans').addEventListener('click', async (event) => {
+      const button = event.target.closest('button[data-action]');
+      if (!button) return;
+      const row = button.closest('tr[data-id]');
+      const id = row?.dataset.id;
+      if (!id) return;
+
+      const action = button.dataset.action;
+      if (action === 'reject') {
+        openRejectModal(id);
+        return;
+      }
+      await runAction(action, id);
+    });
+
+    $('rejectReason').addEventListener('input', updateRejectCount);
+    $('rejectCancel').addEventListener('click', closeRejectModal);
+    $('rejectConfirm').addEventListener('click', confirmReject);
+    $('rejectModal').addEventListener('click', (event) => {
+      if (event.target === $('rejectModal')) closeRejectModal();
+    });
+    document.addEventListener('keydown', (event) => {
+      if ($('rejectModal').hidden) return;
+      if (event.key === 'Escape') closeRejectModal();
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') confirmReject();
+    });
+
+    initUsers()
+      .then(initDates)
+      .then(refresh)
+      .catch((error) => showToast(error.message, 'error'));
+  </script>
+</body>
+</html>
